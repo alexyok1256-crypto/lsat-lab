@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSAT Lab</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#14213d;--line:#cfd6e2;--accent:#2b59c3;--good:#1d7a4f;--bad:#b3362d}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1729;--card:#16223a;--ink:#e8edf6;--line:#33425f;--accent:#8fb0ff;--good:#6fd3a2;--bad:#ff978e}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header,main,footer{max-width:680px;margin:auto;padding:16px}
+h1,h2{font-family:Georgia,serif;line-height:1.25;margin:.4em 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer}
+.choice{display:block;width:100%;text-align:left;margin:8px 0}
+.right{border:2px solid var(--good)}.wrong{border:2px solid var(--bad)}
+.why{display:block;font-size:.9em;margin-top:6px}
+button:focus-visible{outline:3px solid var(--accent)}
+footer{font-size:.85em}
+</style>
+</head>
+<body>
+<header><h1>LSAT Lab</h1><p>Practice Logical Reasoning and learn why each answer is right or wrong.</p></header>
+<main>
+<p id="stats" aria-live="polite"></p>
+<div class="card" id="q"></div>
+</main>
+<footer>Independent study tool. Not affiliated with or endorsed by LSAC. All questions are original.</footer>
+<script>
+// Each choice: [text, explanation]. "a" is the index of the correct choice.
+const Q=[
+{type:"Weaken",text:"After a library stopped charging late fees, the number of books checked out rose. The director concluded that removing the fees caused more people to borrow books.",ask:"Which one of the following, if true, most weakens the argument?",hint:"What else could explain the rise?",a:2,c:[
+["Some patrons did not know the library had charged late fees.","Some people not knowing says little about what drove the overall rise."],
+["Late fees had been a small part of the library’s budget.","Budget effects don’t bear on why borrowing rose."],
+["The same month the fees ended, the library doubled its opening hours.","Correct. Longer hours are a competing explanation for the rise."],
+["A library in another city still charges late fees.","We learn nothing about borrowing at that library."],
+["Some books are returned later than they were before.","Later returns don’t explain, or rule out, more checkouts."]]},
+{type:"Necessary assumption",text:"Every tree in Lowell Park is an oak. So no tree in Lowell Park will lose its leaves to the blight now spreading through the county.",ask:"The argument requires assuming which one of the following?",hint:"Connect “oak” to “the blight”. Negate each choice and see which breaks the argument.",a:0,c:[
+["The blight will not cause any oak in Lowell Park to lose its leaves.","Correct. If it did strip an oak there, the conclusion would be false."],
+["The blight affects only one kind of tree.","It could affect many kinds, as long as Lowell Park’s oaks are spared."],
+["No oak anywhere can catch any disease.","Far stronger than needed."],
+["Lowell Park has more trees than other parks.","The number of trees is irrelevant."],
+["Trees other than oaks will lose their leaves.","The argument is only about trees in this park."]]},
+{type:"Flaw",text:"No study has shown that the new dye is harmful. Therefore, the new dye is safe.",ask:"The reasoning is flawed because it",hint:"Is a lack of evidence against something the same as evidence for it?",a:3,c:[
+["attacks the people who conducted the studies","No one’s character or motives are mentioned."],
+["assumes that what is true of a part is true of the whole","There is no part-to-whole move."],
+["relies on two meanings of the word “safe”","“Safe” is used only once."],
+["treats a lack of proof of harm as proof of safety","Correct. The dye may simply not have been studied well."],
+["mistakes a correlation for a cause","No correlation is presented."]]},
+{type:"Inference",text:"All of the club’s officers are seniors. Some of the club’s officers play chess.",ask:"If the statements above are true, which one of the following must be true?",hint:"Find the people who belong to both groups.",a:1,c:[
+["All seniors in the club are officers.","This reverses the first statement."],
+["Some seniors play chess.","Correct. The chess-playing officers are seniors."],
+["Most officers play chess.","“Some” does not mean “most”."],
+["Some officers do not play chess.","“Some” is compatible with “all”."],
+["All chess players are seniors.","Non-officers who play chess could be any year."]]},
+{type:"Strengthen",text:"Students who used flashcards scored higher on a vocabulary test than students who did not. So using flashcards improves vocabulary scores.",ask:"Which one of the following, if true, most strengthens the argument?",hint:"Rule out another difference between the two groups.",a:4,c:[
+["Flashcards are inexpensive.","Cost has nothing to do with effect."],
+["The test was given in the morning.","Nothing suggests this differed between groups."],
+["Many students enjoy using flashcards.","Enjoyment doesn’t show improved scores."],
+["The students who used flashcards also studied many more hours.","This weakens the argument by offering another cause."],
+["Students were randomly assigned to use flashcards or not, and study time was equal.","Correct. This rules out major alternative explanations."]]}
+];
+let s={i:0,log:{}};
+try{s=JSON.parse(localStorage.getItem("lsatlab"))||s}catch(e){}
+const el=(t,txt,cls)=>{const e=document.createElement(t);e.textContent=txt||"";if(cls)e.className=cls;return e};
+function save(){try{localStorage.setItem("lsatlab",JSON.stringify(s))}catch(e){}}
+function stats(){const v=Object.entries(s.log),miss=v.filter(x=>!x[1]).map(x=>Q[x[0]].type);
+document.getElementById("stats").textContent=v.length?`${v.length-miss.length} of ${v.length} correct.${miss.length?" Review: "+miss.join(", ")+".":""}`:"No answers yet."}
+function show(){const q=Q[s.i],box=document.getElementById("q");
+box.replaceChildren(el("h2",`${q.type}, question ${s.i+1} of ${Q.length}`),el("p",q.text),el("p",q.ask));
+const btns=q.c.map((c,n)=>{const b=el("button",`${"ABCDE"[n]}. ${c[0]}`,"choice");
+b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;
+if(!(s.i in s.log))s.log[s.i]=n===q.a;save();stats();
+btns.forEach((x,m)=>{if(m===q.a)x.classList.add("right");else if(m===n)x.classList.add("wrong");x.append(el("span",q.c[m][1],"why"))})};
+box.append(b);return b});
+delete box.dataset.done;
+const h=el("button","Show hint");h.onclick=()=>h.replaceWith(el("p",q.hint));
+const next=el("button","Next question");next.onclick=()=>{s.i=(s.i+1)%Q.length;save();show()};
+box.append(h," ",next)}
+stats();show();
+</script>
+</body>
+</html>
