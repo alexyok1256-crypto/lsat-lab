@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSAT Lab</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--card:#fff;--ink:#14213d;--line:#cfd6e2;--accent:#2b59c3;--good:#1d7a4f;--bad:#b3362d}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1729;--card:#16223a;--ink:#e8edf6;--line:#33425f;--accent:#8fb0ff;--good:#6fd3a2;--bad:#ff978e}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header,main,footer{max-width:680px;margin:auto;padding:16px}
+h1,h2{font-family:Georgia,serif;line-height:1.25;margin:.4em 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer}
+.choice{display:block;width:100%;text-align:left;margin:8px 0}
+.right{border:2px solid var(--good)}.wrong{border:2px solid var(--bad)}
+.why{display:block;font-size:.9em;margin-top:6px}
+button:focus-visible{outline:3px solid var(--accent)}
+footer{font-size:.85em}
+nav{display:flex;flex-wrap:wrap;gap:14px}a{color:var(--accent)}
+input{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px}
+.hero{background:linear-gradient(135deg,#14213d,#2b59c3);color:#fff;border-radius:12px;padding:24px;margin-bottom:14px}.hero a{color:#fff}
+.icon{font-size:2em}.ring{width:160px;height:160px;border-radius:50%;margin:auto;display:grid;place-items:center}
+.ring b{background:var(--card);border-radius:50%;width:120px;height:120px;display:grid;place-items:center;font-size:2em}
+.bar{height:10px;background:var(--line);border-radius:5px;margin-bottom:10px}.bar i{display:block;height:100%;border-radius:5px}
+section{display:none}section.on{display:block}
+textarea{box-sizing:border-box;width:100%;min-height:260px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);padding:10px}
+.card+.card{margin-top:14px}
+</style>
+</head>
+<body>
+<header><h1>LSAT Lab</h1><nav><a href="#home">Home</a><a href="#logical">Logical Reasoning</a><a href="#reading">Reading Comprehension</a><a href="#writing">Writing</a><a href="#results">My results</a><a href="#account">Sign in</a></nav></header>
+<main>
+<section id="home">
+<div class="hero"><h2>Study for the LSAT, one skill at a time</h2><p>Practice, see why you missed it, and track your progress.</p><a href="#logical">Start practicing</a></div>
+<p>For real past test questions, <a href="https://lawhub.org/" target="_blank" rel="noopener">LSAC’s LawHub</a> offers free official practice tests. Questions on this site are original.</p>
+<div class="card"><div class="icon" aria-hidden="true">🎯</div><h2>Find the conclusion first</h2><p>Before reading the choices, say what the author wants you to believe and what support is given.</p></div>
+<div class="card"><div class="icon" aria-hidden="true">🔮</div><h2>Predict the answer</h2><p>Describe what a right answer must do, then look for it.</p></div>
+<div class="card"><div class="icon" aria-hidden="true">🔁</div><h2>Blind review</h2><p>Redo flagged questions untimed before checking the answers.</p></div>
+<div class="card"><div class="icon" aria-hidden="true">📓</div><h2>Keep a mistake journal</h2><p>Write why your choice tempted you and what you’ll check next time.</p></div>
+<div class="card"><div class="icon" aria-hidden="true">🗺️</div><h2>Map the passage</h2><p>In Reading Comprehension, note each paragraph’s job in a few words.</p></div>
+</section>
+<section id="logical"><h2>Logical Reasoning</h2>
+<p id="stats" aria-live="polite"></p>
+<div class="card" id="q"></div>
+</section>
+<section id="reading"><h2>Reading Comprehension</h2>
+<div class="card"><p>For decades, many planners assumed that widening a congested road would relieve traffic. More lanes meant more room, so cars should move faster. Often they did, at first.</p>
+<p>Later studies, however, found that new capacity tends to attract new driving. People who once avoided the road, traveled at other hours or took the train begin to use it, and within years congestion can return. This does not show that widening is never worthwhile, since more people may be making trips they value. It does show that promising lasting relief from congestion is risky.</p></div>
+<div class="card" id="rc"></div></section>
+<section id="writing"><h2>Argumentative writing</h2>
+<p>The real task gives 15 minutes to prepare and 35 to write.</p>
+<div class="card"><p>Should a city make its buses free? Some say it would widen access to jobs and services. Others say the money would do more good by making buses more frequent. Take a position and address the competing view.</p></div>
+<p><label for="essay">Your essay (saved in this browser when storage is available)</label></p><textarea id="essay"></textarea></section>
+<section id="results"><h2>My results</h2><div class="card" id="score"></div></section>
+<section id="account"><h2>Your account</h2><div class="card"><form id="auth"><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password (8 or more characters)<input id="pw" type="password" minlength="8" required autocomplete="current-password"></label>
+<button value="in">Sign in</button> <button value="up">Create account</button> <button type="button" id="out">Sign out</button></form><p id="msg" role="status"></p><p>We store your email, practice answers and essay draft.</p></div></section>
+</main>
+<footer>Independent study tool. Not affiliated with or endorsed by LSAC. All questions are original.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Each choice: [text, explanation]. "a" is the index of the correct choice.
+const Q=[
+{type:"Weaken",text:"After a library stopped charging late fees, the number of books checked out rose. The director concluded that removing the fees caused more people to borrow books.",ask:"Which one of the following, if true, most weakens the argument?",hint:"What else could explain the rise?",a:2,c:[
+["Some patrons did not know the library had charged late fees.","Some people not knowing says little about what drove the overall rise."],
+["Late fees had been a small part of the library’s budget.","Budget effects don’t bear on why borrowing rose."],
+["The same month the fees ended, the library doubled its opening hours.","Correct. Longer hours are a competing explanation for the rise."],
+["A library in another city still charges late fees.","We learn nothing about borrowing at that library."],
+["Some books are returned later than they were before.","Later returns don’t explain, or rule out, more checkouts."]]},
+{type:"Necessary assumption",text:"Every tree in Lowell Park is an oak. So no tree in Lowell Park will lose its leaves to the blight now spreading through the county.",ask:"The argument requires assuming which one of the following?",hint:"Connect “oak” to “the blight”. Negate each choice and see which breaks the argument.",a:0,c:[
+["The blight will not cause any oak in Lowell Park to lose its leaves.","Correct. If it did strip an oak there, the conclusion would be false."],
+["The blight affects only one kind of tree.","It could affect many kinds, as long as Lowell Park’s oaks are spared."],
+["No oak anywhere can catch any disease.","Far stronger than needed."],
+["Lowell Park has more trees than other parks.","The number of trees is irrelevant."],
+["Trees other than oaks will lose their leaves.","The argument is only about trees in this park."]]},
+{type:"Flaw",text:"No study has shown that the new dye is harmful. Therefore, the new dye is safe.",ask:"The reasoning is flawed because it",hint:"Is a lack of evidence against something the same as evidence for it?",a:3,c:[
+["attacks the people who conducted the studies","No one’s character or motives are mentioned."],
+["assumes that what is true of a part is true of the whole","There is no part-to-whole move."],
+["relies on two meanings of the word “safe”","“Safe” is used only once."],
+["treats a lack of proof of harm as proof of safety","Correct. The dye may simply not have been studied well."],
+["mistakes a correlation for a cause","No correlation is presented."]]},
+{type:"Inference",text:"All of the club’s officers are seniors. Some of the club’s officers play chess.",ask:"If the statements above are true, which one of the following must be true?",hint:"Find the people who belong to both groups.",a:1,c:[
+["All seniors in the club are officers.","This reverses the first statement."],
+["Some seniors play chess.","Correct. The chess-playing officers are seniors."],
+["Most officers play chess.","“Some” does not mean “most”."],
+["Some officers do not play chess.","“Some” is compatible with “all”."],
+["All chess players are seniors.","Non-officers who play chess could be any year."]]},
+{type:"Strengthen",text:"Students who used flashcards scored higher on a vocabulary test than students who did not. So using flashcards improves vocabulary scores.",ask:"Which one of the following, if true, most strengthens the argument?",hint:"Rule out another difference between the two groups.",a:4,c:[
+["Flashcards are inexpensive.","Cost has nothing to do with effect."],
+["The test was given in the morning.","Nothing suggests this differed between groups."],
+["Many students enjoy using flashcards.","Enjoyment doesn’t show improved scores."],
+["The students who used flashcards also studied many more hours.","This weakens the argument by offering another cause."],
+["Students were randomly assigned to use flashcards or not, and study time was equal.","Correct. This rules out major alternative explanations."]]},
+{type:"Main conclusion",text:"Some say the town should delay repairing the bridge until next year. But the repair should begin now. Its cracks are spreading, and waiting would raise the cost.",ask:"Which one of the following states the main conclusion?",hint:"Which claim do the others support?",a:1,c:[
+["The bridge’s cracks are spreading.","This is support for the conclusion."],["The repair should begin now.","Correct. The other claims are reasons for it."],["Waiting would raise the cost.","This is a premise."],["Some want to delay the repair.","This is the view the author rejects."],["The town cannot afford the repair.","The argument never says this."]]},
+{type:"Sufficient assumption",text:"Maria’s bakery uses only local flour. So Maria’s bakery deserves the town’s sustainability award.",ask:"The conclusion follows logically if which one of the following is assumed?",hint:"Link using local flour to deserving the award.",a:3,c:[
+["Every bakery that deserves the award uses only local flour.","This reverses the needed link."],["Local flour is popular.","Popularity says nothing about the award."],["Maria’s is the town’s oldest bakery.","Age is not connected to the award."],["Any bakery that uses only local flour deserves the award.","Correct. With the premise, this guarantees the conclusion."],["Some award winners use local flour.","“Some” guarantees nothing about Maria’s."]]},
+{type:"Method of reasoning",text:"Lee: The new schedule must be working, since complaints have dropped. Kim: Complaints dropped because the complaint form was removed from the website.",ask:"Kim responds to Lee by",hint:"Does Kim dispute the drop, or the reason for it?",a:0,c:[
+["offering another explanation for Lee’s evidence","Correct. Kim accepts the drop but explains it differently."],["denying that complaints dropped","Kim accepts that they did."],["attacking Lee’s character","Kim says nothing about Lee."],["giving an analogy","No comparison is made."],["showing that Lee contradicted himself","No contradiction is pointed out."]]}
+];
+let s={i:0,log:{}};
+try{s=JSON.parse(localStorage.getItem("lsatlab"))||s}catch(e){}
+const el=(t,txt,cls)=>{const e=document.createElement(t);e.textContent=txt||"";if(cls)e.className=cls;return e};
+function save(){try{localStorage.setItem("lsatlab",JSON.stringify(s))}catch(e){}window.sync&&sync()}
+function stats(){const v=Object.entries(s.log),miss=v.filter(x=>!x[1]).map(x=>Q[x[0]].type);
+document.getElementById("stats").textContent=v.length?`${v.length-miss.length} of ${v.length} correct.${miss.length?" Review: "+miss.join(", ")+".":""}`:"No answers yet."}
+function show(){const q=Q[s.i],box=document.getElementById("q");
+box.replaceChildren(el("h2",`${q.type}, question ${s.i+1} of ${Q.length}`),el("p",q.text),el("p",q.ask));
+const btns=q.c.map((c,n)=>{const b=el("button",`${"ABCDE"[n]}. ${c[0]}`,"choice");
+b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;
+if(!(s.i in s.log))s.log[s.i]=n===q.a;save();stats();
+btns.forEach((x,m)=>{if(m===q.a)x.classList.add("right");else if(m===n)x.classList.add("wrong");x.append(el("span",q.c[m][1],"why"))})};
+box.append(b);return b});
+delete box.dataset.done;
+const h=el("button","Show hint");h.onclick=()=>h.replaceWith(el("p",q.hint));
+const last=s.i===Q.length-1,next=el("button",last?"See my results":"Next question");next.onclick=()=>{s.i=(s.i+1)%Q.length;save();show();if(last)location.hash="results"};
+box.append(h," ",next)}
+stats();show();
+const R=[["Which best states the main point?",["Roads should never be widened.","Widening a road may not bring lasting relief from congestion.","Trains are better than cars."],1,"The passage warns against promising lasting relief, without rejecting all widening."],
+["The second paragraph mainly",["explains why an early assumption can fail","defends the planners’ original view","compares the costs of two roads"],0,"It shows how new driving can undo the early gains."],
+["The author would most likely agree that a widened road",["is always a waste","can have benefits even if congestion returns","will reduce train service"],1,"The author notes that people may be making trips they value."]];
+R.forEach(([ask,opts,a,why])=>{const d=el("div"),out=el("p");out.setAttribute("aria-live","polite");d.append(el("p",ask));
+opts.forEach((o,n)=>d.append(Object.assign(el("button",o,"choice"),{onclick:()=>out.textContent=(n===a?"Correct. ":"Not quite. Try again.")+(n===a?why:"")})));
+d.append(out);document.getElementById("rc").append(d)});
+const essay=document.getElementById("essay");
+try{essay.value=localStorage.getItem("lsatessay")||""}catch(e){}
+essay.oninput=()=>{try{localStorage.setItem("lsatessay",essay.value)}catch(e){}window.sync&&sync()};
+function route(){const id=location.hash.slice(1),t=["logical","reading","writing","results","account"].includes(id)?id:"home";
+document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));if(t==="results")results();window.scrollTo(0,0)}
+function results(){const box=document.getElementById("score"),v=Object.values(s.log),good=v.filter(Boolean).length,pct=v.length?Math.round(good/v.length*100):0;
+const ring=el("div","","ring");ring.style.background=`conic-gradient(var(--good) ${pct}%,var(--line) 0)`;ring.append(el("b",pct+"%"));
+box.replaceChildren(ring,el("p",`${good} correct of ${v.length} answered (${Q.length} Logical Reasoning questions). This is practice accuracy, not an LSAT score.`));
+Q.forEach((q,n)=>{const r=s.log[n],bar=el("div","","bar"),fill=el("i");fill.style.width=n in s.log?"100%":"0";fill.style.background=r?"var(--good)":"var(--bad)";bar.append(fill);
+box.append(el("div",`${q.type}: ${n in s.log?(r?"correct":"missed"):"not answered"}`),bar)});
+const again=el("button","Start over");again.onclick=()=>{s={i:0,log:{}};save();stats();show();results()};box.append(again)}
+window.onhashchange=route;route();
+
+// Paste your two values from Supabase here. Use the publishable (anon) key, never the secret key.
+const DB_URL="https://uopcdpmobqqtgfvyagkj.supabase.co",DB_KEY="sb_publishable_epImvJriDtRlaIU08nG6xQ_42b5pg2q";
+const db=DB_URL&&DB_KEY&&window.supabase?window.supabase.createClient(DB_URL,DB_KEY):null;
+const say=t=>document.getElementById("msg").textContent=t;
+let uid=null,timer;
+function sync(){if(!db||!uid)return;clearTimeout(timer);timer=setTimeout(async()=>{const{error}=await db.from("progress").upsert({user_id:uid,data:{s,essay:essay.value}});if(error)say("Could not save: "+error.message)},600)}
+function apply(d){s=d.s;essay.value=d.essay||"";try{localStorage.setItem("lsatlab",JSON.stringify(s));localStorage.setItem("lsatessay",essay.value)}catch(e){}stats();show();results()}
+if(db)db.auth.onAuthStateChange((ev,session)=>setTimeout(async()=>{
+if(!session){if(uid){uid=null;clearTimeout(timer);apply({s:{i:0,log:{}}});say("Signed out.")}return}
+const id=session.user.id;if(id===uid)return;
+const{data,error}=await db.from("progress").select("data").maybeSingle();
+if(error)return say("Could not load progress: "+error.message);
+uid=id;data?apply(data.data):sync();say("Signed in as "+session.user.email)},0));
+else say("Accounts are not connected yet.");
+document.getElementById("auth").onsubmit=async e=>{e.preventDefault();if(!db)return;
+const up=e.submitter.value==="up",cred={email:document.getElementById("email").value,password:document.getElementById("pw").value};
+const{data,error}=up?await db.auth.signUp({...cred,options:{emailRedirectTo:location.origin}}):await db.auth.signInWithPassword(cred);
+if(error)say(error.message);else if(up&&!data.session)say("Check your email to confirm your account.")};
+document.getElementById("out").onclick=()=>db&&db.auth.signOut();
+</script>
+</body>
+</html>
